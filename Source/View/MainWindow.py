@@ -62,6 +62,7 @@ class MainWindow(QMainWindow):
 			Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight)
 		# Create GUI elements
 		self.__main_page_selector = QComboBox()
+		self.__add_tab_button = QPushButton("+")
 		# TODO: Figure out which input elements need to be multiplied and stored in collections
 		self.__input_label = QLabel("Input:")
 		self.__output_label = QLabel("Output:")
@@ -100,9 +101,10 @@ class MainWindow(QMainWindow):
 		#---- MAIN BANNER (end)
 		#---- PAGE SELECTORS (start)
 		self.__home_page_selector.addTab(self.__home_pages[0],
-		                        	self.__home_tab_controller.getTab(0).getName())
+		    						self.__home_tab_controller.getTab(0).getName())
 		self.__home_page_selector.setTabsClosable(True)
 		self.__home_page_selector.setUsesScrollButtons(True)
+		self.__home_page_selector.setCornerWidget(self.__add_tab_button, Qt.Corner.TopRightCorner)
 		self.__settings_page_selector.addTab(self.__settings_general, SETTINGS_PAGE.GENERAL.value)
 		self.__settings_page_selector.addTab(self.__settings_advanced, SETTINGS_PAGE.ADVANCED.value)
 		#---- PAGE SELECTORS (end)
@@ -157,6 +159,8 @@ class MainWindow(QMainWindow):
 		])
 		# Connect GUI element signals
 		self.__main_page_selector.currentTextChanged.connect(self.selectMainPage)
+		self.__home_page_selector.tabCloseRequested.connect(self.removeMainTab)
+		self.__add_tab_button.clicked.connect(self.addMainTab)
 		self.__start_button.clicked.connect(self.startProcessing)
 		self.__cancel_button.clicked.connect(self.cancelProcessing)
 		self.__clear_button.clicked.connect(self.clearAllText)
@@ -207,6 +211,14 @@ class MainWindow(QMainWindow):
 		self.__main_page_container.setCurrentWidget(self.__home_page_selector)
 		self.__current_state = WINDOW_STATE.RESTING
 		self.refreshDisplay()
+
+	def addMainTab(self):
+		# TODO: Finish this
+		pass
+
+	def removeMainTab(self, index):
+		# TODO: Finish this
+		pass
 
 	def startProcessing(self):
 		self.setState(WINDOW_STATE.RUNNING)
