@@ -20,6 +20,8 @@ class MainWindow(QMainWindow):
 		self.__main_container = QWidget()
 		self.__main_banner = QWidget()
 		self.__main_page_container = QStackedWidget()
+		# TODO!: Finish moving home page buttons into top-level widget (above page selector,
+		#		 so as to avoid needing to duplicate those button elements for each tab).
 		self.__home_page_container = QWidget()
 		self.__home_page_selector = QTabWidget()
 		self.__settings_page_selector = QTabWidget() # Doesn't have container because it fills this section
@@ -42,7 +44,6 @@ class MainWindow(QMainWindow):
 		self.__main_layout = QGridLayout(self.__main_container)
 		self.__main_banner_layout = QHBoxLayout(self.__main_banner)
 		self.__home_page_layouts: list[QGridLayout] = list()
-		# TODO!: Turn "Home Button Layout" into list, and implement collections for each entire home tab widget
 		self.__home_button_layout = QGridLayout()
 		self.__settings_general_layout = QGridLayout(self.__settings_general)
 		self.__settings_advanced_layout = QGridLayout(self.__settings_advanced)
