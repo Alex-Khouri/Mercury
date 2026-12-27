@@ -20,8 +20,9 @@ class MainWindow(QMainWindow):
 		self.__main_container = QWidget()
 		self.__main_banner = QWidget()
 		self.__main_page_container = QStackedWidget()
+		self.__home_page_container = QWidget()
 		self.__home_page_selector = QTabWidget()
-		self.__settings_page_selector = QTabWidget()
+		self.__settings_page_selector = QTabWidget() # Doesn't have container because it fills this section
 		self.__home_pages: list[QWidget] = list()
 		self.__settings_general = QWidget()
 		self.__settings_advanced = QWidget()
@@ -99,8 +100,6 @@ class MainWindow(QMainWindow):
 		self.__main_page_selector.setFixedHeight(MAIN_BANNER_ITEM_HEIGHT)
 		#---- MAIN BANNER (end)
 		#---- PAGE SELECTORS (start)
-		self.__home_page_selector.addTab(self.__home_pages[0],
-		    						self.__home_tab_controller.getTab(0).getName())
 		self.__home_page_selector.setTabsClosable(True)
 		self.__home_page_selector.setUsesScrollButtons(True)
 		self.__home_page_selector.setCornerWidget(self.__add_tab_button, Qt.Corner.TopRightCorner)
@@ -197,13 +196,13 @@ class MainWindow(QMainWindow):
 		# Add child layouts to parent layouts
 		self.__home_page_layouts[0].addLayout(self.__home_button_layout,						2, 0, 1, 1)
 		# Add pages to containers
-		self.__main_page_container.addWidget(self.__home_page_selector)
+		self.__main_page_container.addWidget(self.__home_page_container)
 		self.__main_page_container.addWidget(self.__settings_page_selector)
 		# Add containers to window
 		self.setCentralWidget(self.__main_container)
 		# Initialise states
 		self.__current_main_page = MAIN_PAGE.HOME
-		self.__main_page_container.setCurrentWidget(self.__home_page_selector)
+		self.__main_page_container.setCurrentWidget(self.__home_page_container)
 		self.__current_state = WINDOW_STATE.RESTING
 		self.__next_home_tab_index
 		self.addHomeTab()
