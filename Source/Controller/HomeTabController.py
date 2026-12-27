@@ -4,10 +4,11 @@ from Globals import *
 from Model.HomeTab import *
 
 class HomeTabController:
-	def __init__(self, createFirstTab):
+	def __init__(self):
 		self.__tabs: dict[str, HomeTab] = dict()
 		self.__ordered_tabs: list[HomeTab] = list()
-		if createFirstTab: self.addTab()
+		self.__next_index = 0	# Increments with addition and decrements with removal
+		self.__next_label = 1	# Increments with addition but doesn't decrement with removal
 
 	def getTabs(self):
 		return self.__ordered_tabs
@@ -22,11 +23,14 @@ class HomeTabController:
 			return None
 		return self.__ordered_tabs[tabIndex]
 
-	def getTabCount(self):
-		return len(self.__tabs)
+	def getNextIndex(self):
+		return self.__next_index
+
+	def getNextLabel(self):
+		return self.__next_label
 
 	def addTab(self):
-		newTabName = f"[ {len(self.__ordered_tabs) + 1} ]"
+		newTabName = f"[ {self.__next_label} ]"
 		if newTabName in self.__tabs:
 			ERROR(SOURCE.HOME_TAB_CONTROLLER,
 			    f"Unable to add '{newTabName}' tab, as it already exists in collection")
@@ -34,7 +38,8 @@ class HomeTabController:
 		newTab = HomeTab(newTabName)
 		self.__tabs[newTabName] = newTab
 		self.__ordered_tabs.append(newTab)
-
+		self.__next_index += 1
+		self.__next_label += 1
 
 	def removeTab(self, tabName:str):
 		removedTab = self.__tabs.pop(tabName, None)
@@ -44,6 +49,7 @@ class HomeTabController:
 			return
 		try:
 			self.__ordered_tabs.remove(removedTab)
+			self.__next_index -= 1
 		except Exception as e:
 			ERROR(SOURCE.HOME_TAB_CONTROLLER,
 				f"Unable to remove '{tabName}' tab, due to runtime exception:\n{e}")

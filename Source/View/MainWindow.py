@@ -15,7 +15,7 @@ class MainWindow(QMainWindow):
 		# Create multi-threading components
 		self.__thread_pool = QThreadPool()
 		# Create controllers
-		self.__home_tab_controller = HomeTabController(CREATE_FIRST_TAB)
+		self.__home_tab_controller = HomeTabController()
 		# Create containers
 		self.__main_container = QWidget()
 		self.__main_banner = QWidget()
@@ -41,6 +41,7 @@ class MainWindow(QMainWindow):
 		self.__main_layout = QGridLayout(self.__main_container)
 		self.__main_banner_layout = QHBoxLayout(self.__main_banner)
 		self.__home_page_layouts: list[QGridLayout] = list()
+		# TODO!: Turn "Home Button Layout" into list, and implement collections for each entire home tab widget
 		self.__home_button_layout = QGridLayout()
 		self.__settings_general_layout = QGridLayout(self.__settings_general)
 		self.__settings_advanced_layout = QGridLayout(self.__settings_advanced)
@@ -48,8 +49,6 @@ class MainWindow(QMainWindow):
 		self.__settings_general_right_layout = QGridLayout(self.__settings_general_right_column)
 		self.__settings_advanced_left_layout = QGridLayout(self.__settings_advanced_left_column)
 		self.__settings_advanced_right_layout = QGridLayout(self.__settings_advanced_right_column)
-		# Initialise layout collections
-		self.__home_page_layouts.append(QGridLayout(self.__home_pages[0]))
 		# Configure layouts
 		self.__main_banner_layout.setContentsMargins(0, 0, 0, 0)
 		self.__settings_general_left_layout.setAlignment(
@@ -159,8 +158,8 @@ class MainWindow(QMainWindow):
 		])
 		# Connect GUI element signals
 		self.__main_page_selector.currentTextChanged.connect(self.selectMainPage)
-		self.__home_page_selector.tabCloseRequested.connect(self.removeMainTab)
-		self.__add_tab_button.clicked.connect(self.addMainTab)
+		self.__home_page_selector.tabCloseRequested.connect(self.removeHomeTab)
+		self.__add_tab_button.clicked.connect(self.addHomeTab)
 		self.__start_button.clicked.connect(self.startProcessing)
 		self.__cancel_button.clicked.connect(self.cancelProcessing)
 		self.__clear_button.clicked.connect(self.clearAllText)
@@ -170,10 +169,6 @@ class MainWindow(QMainWindow):
 		self.__main_layout.addWidget(self.__main_page_container,								1, 0, 1, 1)
 		self.__main_banner_layout.addStretch() # Add space to shift subsequent items across
 		self.__main_banner_layout.addWidget(self.__main_page_selector)
-		self.__home_page_layouts[0].addWidget(self.__input_label,								0, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__input_text, 								1, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__output_label,								3, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__output_text,								4, 0, 1, 1)
 		self.__home_button_layout.addWidget(self.__start_button, 								0, 0, 1, 1)
 		self.__home_button_layout.addWidget(self.__cancel_button,								0, 1, 1, 1)
 		self.__home_button_layout.addWidget(self.__clear_button, 								0, 2, 1, 1)
@@ -210,15 +205,34 @@ class MainWindow(QMainWindow):
 		self.__current_main_page = MAIN_PAGE.HOME
 		self.__main_page_container.setCurrentWidget(self.__home_page_selector)
 		self.__current_state = WINDOW_STATE.RESTING
+		self.__next_home_tab_index
+		self.addHomeTab()
 		self.refreshDisplay()
 
-	def addMainTab(self):
-		# TODO: Finish this
+	def addHomeTab(self):
+		# TODO!: Finish this
+		self.__home_tab_controller.addTab()
+		self.__home_pages.append(QWidget())
+		self.__home_page_layouts.append(QGridLayout(self.__home_pages[0]))
+		self.__home_page_selector.addTab(self.__home_pages[0],
+									self.__home_tab_controller.getTab(0).getName())
+		# Add elements to layouts
+		self.__home_page_layouts[0].addWidget(self.__input_label,								0, 0, 1, 1)
+		self.__home_page_layouts[0].addWidget(self.__input_text, 								1, 0, 1, 1)
+		self.__home_page_layouts[0].addWidget(self.__output_label,								3, 0, 1, 1)
+		self.__home_page_layouts[0].addWidget(self.__output_text,								4, 0, 1, 1)
+
+	def removeHomeTab(self, index):
+		# TODO!: Finish this
+		self.__home_tab_controller.removeTab()
 		pass
 
-	def removeMainTab(self, index):
-		# TODO: Finish this
-		pass
+	def addHomePage(self):
+		self.__home_pages.append(QWidget())
+		self.__home_page_layouts[0].addWidget(self.__input_label,								0, 0, 1, 1)
+		self.__home_page_layouts[0].addWidget(self.__input_text, 								1, 0, 1, 1)
+		self.__home_page_layouts[0].addWidget(self.__output_label,								3, 0, 1, 1)
+		self.__home_page_layouts[0].addWidget(self.__output_text,								4, 0, 1, 1)
 
 	def startProcessing(self):
 		self.setState(WINDOW_STATE.RUNNING)
