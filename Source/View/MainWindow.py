@@ -164,7 +164,6 @@ class MainWindow(QMainWindow):
 		self.__start_button.clicked.connect(self.startProcessing)
 		self.__cancel_button.clicked.connect(self.cancelProcessing)
 		self.__clear_button.clicked.connect(self.clearAllText)
-		self.__input_text.textChanged.connect(self.refreshDisplay)
 		# Add elements to layouts
 		self.__main_layout.addWidget(self.__main_banner, 										0, 0, 1, 1)
 		self.__main_layout.addWidget(self.__main_page_container,								1, 0, 1, 1)
@@ -204,25 +203,34 @@ class MainWindow(QMainWindow):
 		# Add containers to window
 		self.setCentralWidget(self.__main_container)
 		# Initialise states
+		self.addHomeTab()
 		self.__current_main_page = MAIN_PAGE.HOME
 		self.__main_page_container.setCurrentWidget(self.__home_page_container)
 		self.__current_state = WINDOW_STATE.RESTING
-		self.addHomeTab()
+		self.__current_tab_index = self.__home_tab_controller.getNextIndex()
 		self.refreshDisplay()
 
 	def addHomeTab(self):
-		# TODO!: Finish this (BUG: Input widgets are only visible in last tab)
-		newTabName = self.__home_tab_controller.addTab()
-		newTabWidget = QWidget()
-		newTabLayout = QGridLayout(newTabWidget)
-		self.__home_page_tabs.append(newTabWidget)
-		self.__home_page_tab_layouts.append(newTabLayout)
-		self.__home_page_tab_selector.addTab(newTabWidget, newTabName)
+		new_tab_name = self.__home_tab_controller.addTab()
+		new_tab_widget = QWidget()
+		new_tab_layout = QGridLayout(new_tab_widget)
+		self.__home_page_tabs.append(new_tab_widget)
+		self.__home_page_tab_layouts.append(new_tab_layout)
+		self.__home_page_tab_selector.addTab(new_tab_widget, new_tab_name)
+		# Create GUI elements
+		new_input_label = QLabel("Input:")
+		new_output_label = QLabel("Output:")
+		new_input_text = QPlainTextEdit()
+		new_output_text = QPlainTextEdit()
 		# Add elements to layouts
-		newTabLayout.addWidget(self.__input_label,				0, 0, 1, 1)
-		newTabLayout.addWidget(self.__input_text, 				1, 0, 1, 1)
-		newTabLayout.addWidget(self.__output_label,				3, 0, 1, 1)
-		newTabLayout.addWidget(self.__output_text,				4, 0, 1, 1)
+		new_tab_layout.addWidget(new_input_label,				0, 0, 1, 1)
+		new_tab_layout.addWidget(new_input_text, 				1, 0, 1, 1)
+		new_tab_layout.addWidget(new_output_label,				3, 0, 1, 1)
+		new_tab_layout.addWidget(new_output_text,				4, 0, 1, 1)
+		# TODO!: Remove old singleton input elements (then make sure new ones work for all tabs)
+		# Connect input element signals to controller
+		# TODO!: Finish this
+		# self.__input_text.textChanged.connect(self.refreshDisplay)
 
 	def removeHomeTab(self, index):
 		# TODO!: Finish this
