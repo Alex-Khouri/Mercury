@@ -29,19 +29,21 @@ class HomeTabController:
 	def getNextLabel(self):
 		return self.__next_label
 
-	def addTab(self):
+	def addTab(self)->str|None:
 		newTabName = f"[ {self.__next_label} ]"
 		if newTabName in self.__tabs:
 			ERROR(SOURCE.HOME_TAB_CONTROLLER,
 			    f"Unable to add '{newTabName}' tab, as it already exists in collection")
-			return
+			return None
 		newTab = HomeTab(newTabName)
 		self.__tabs[newTabName] = newTab
 		self.__ordered_tabs.append(newTab)
 		self.__next_index += 1
 		self.__next_label += 1
+		return newTabName
 
-	def removeTab(self, tabName:str):
+	def removeTab(self, tabIndex:int):
+		# TODO!: Update this to find tab using index (rather than name)
 		removedTab = self.__tabs.pop(tabName, None)
 		if removedTab == None:
 			ERROR(SOURCE.HOME_TAB_CONTROLLER,

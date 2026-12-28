@@ -23,9 +23,9 @@ class MainWindow(QMainWindow):
 		# TODO!: Finish moving home page buttons into top-level widget (above page selector,
 		#		 so as to avoid needing to duplicate those button elements for each tab).
 		self.__home_page_container = QWidget()
-		self.__home_page_selector = QTabWidget()
-		self.__settings_page_selector = QTabWidget() # Doesn't have container because it fills this section
-		self.__home_pages: list[QWidget] = list()
+		self.__home_page_tab_selector = QTabWidget()
+		self.__settings_page_selector = QTabWidget() # Doesn't have container because it fills its area
+		self.__home_page_tabs: list[QWidget] = list()
 		self.__settings_general = QWidget()
 		self.__settings_advanced = QWidget()
 		self.__settings_general_left_column = QWidget()
@@ -33,7 +33,7 @@ class MainWindow(QMainWindow):
 		self.__settings_advanced_left_column = QWidget()
 		self.__settings_advanced_right_column = QWidget()
 		# Initialise container collections
-		self.__home_pages.append(QWidget())
+		self.__home_page_tabs.append(QWidget())
 		# Create separators
 		self.__settings_general_column_separator = QFrame()
 		self.__settings_advanced_column_separator = QFrame()
@@ -43,8 +43,9 @@ class MainWindow(QMainWindow):
 		# Create layouts
 		self.__main_layout = QGridLayout(self.__main_container)
 		self.__main_banner_layout = QHBoxLayout(self.__main_banner)
-		self.__home_page_layouts: list[QGridLayout] = list()
+		self.__home_page_layout = QGridLayout(self.__home_page_container)
 		self.__home_button_layout = QGridLayout()
+		self.__home_page_tab_layouts: list[QGridLayout] = list()
 		self.__settings_general_layout = QGridLayout(self.__settings_general)
 		self.__settings_advanced_layout = QGridLayout(self.__settings_advanced)
 		self.__settings_general_left_layout = QGridLayout(self.__settings_general_left_column)
@@ -101,9 +102,9 @@ class MainWindow(QMainWindow):
 		self.__main_page_selector.setFixedHeight(MAIN_BANNER_ITEM_HEIGHT)
 		#---- MAIN BANNER (end)
 		#---- PAGE SELECTORS (start)
-		self.__home_page_selector.setTabsClosable(True)
-		self.__home_page_selector.setUsesScrollButtons(True)
-		self.__home_page_selector.setCornerWidget(self.__add_tab_button, Qt.Corner.TopRightCorner)
+		self.__home_page_tab_selector.setTabsClosable(True)
+		self.__home_page_tab_selector.setUsesScrollButtons(True)
+		self.__home_page_tab_selector.setCornerWidget(self.__add_tab_button, Qt.Corner.TopRightCorner)
 		self.__settings_page_selector.addTab(self.__settings_general, SETTINGS_PAGE.GENERAL.value)
 		self.__settings_page_selector.addTab(self.__settings_advanced, SETTINGS_PAGE.ADVANCED.value)
 		#---- PAGE SELECTORS (end)
@@ -158,7 +159,7 @@ class MainWindow(QMainWindow):
 		])
 		# Connect GUI element signals
 		self.__main_page_selector.currentTextChanged.connect(self.selectMainPage)
-		self.__home_page_selector.tabCloseRequested.connect(self.removeHomeTab)
+		self.__home_page_tab_selector.tabCloseRequested.connect(self.removeHomeTab)
 		self.__add_tab_button.clicked.connect(self.addHomeTab)
 		self.__start_button.clicked.connect(self.startProcessing)
 		self.__cancel_button.clicked.connect(self.cancelProcessing)
@@ -195,7 +196,8 @@ class MainWindow(QMainWindow):
 		self.__settings_advanced_right_layout.addWidget(self.__settings_input_7,				0, 1, 1, 1)
 		self.__settings_advanced_right_layout.addWidget(self.__settings_input_8,				1, 1, 1, 1)
 		# Add child layouts to parent layouts
-		self.__home_page_layouts[0].addLayout(self.__home_button_layout,						2, 0, 1, 1)
+		self.__home_page_layout.addLayout(self.__home_button_layout,							0, 0, 1, 1)
+		self.__home_page_layout.addWidget(self.__home_page_tab_selector,						1, 0, 1, 1)
 		# Add pages to containers
 		self.__main_page_container.addWidget(self.__home_page_container)
 		self.__main_page_container.addWidget(self.__settings_page_selector)
@@ -205,34 +207,27 @@ class MainWindow(QMainWindow):
 		self.__current_main_page = MAIN_PAGE.HOME
 		self.__main_page_container.setCurrentWidget(self.__home_page_container)
 		self.__current_state = WINDOW_STATE.RESTING
-		self.__next_home_tab_index
 		self.addHomeTab()
 		self.refreshDisplay()
 
 	def addHomeTab(self):
-		# TODO!: Finish this
-		self.__home_tab_controller.addTab()
-		self.__home_pages.append(QWidget())
-		self.__home_page_layouts.append(QGridLayout(self.__home_pages[0]))
-		self.__home_page_selector.addTab(self.__home_pages[0],
-									self.__home_tab_controller.getTab(0).getName())
+		# TODO!: Finish this (BUG: Input widgets are only visible in last tab)
+		newTabName = self.__home_tab_controller.addTab()
+		newTabWidget = QWidget()
+		newTabLayout = QGridLayout(newTabWidget)
+		self.__home_page_tabs.append(newTabWidget)
+		self.__home_page_tab_layouts.append(newTabLayout)
+		self.__home_page_tab_selector.addTab(newTabWidget, newTabName)
 		# Add elements to layouts
-		self.__home_page_layouts[0].addWidget(self.__input_label,								0, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__input_text, 								1, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__output_label,								3, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__output_text,								4, 0, 1, 1)
+		newTabLayout.addWidget(self.__input_label,				0, 0, 1, 1)
+		newTabLayout.addWidget(self.__input_text, 				1, 0, 1, 1)
+		newTabLayout.addWidget(self.__output_label,				3, 0, 1, 1)
+		newTabLayout.addWidget(self.__output_text,				4, 0, 1, 1)
 
 	def removeHomeTab(self, index):
 		# TODO!: Finish this
 		self.__home_tab_controller.removeTab()
 		pass
-
-	def addHomePage(self):
-		self.__home_pages.append(QWidget())
-		self.__home_page_layouts[0].addWidget(self.__input_label,								0, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__input_text, 								1, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__output_label,								3, 0, 1, 1)
-		self.__home_page_layouts[0].addWidget(self.__output_text,								4, 0, 1, 1)
 
 	def startProcessing(self):
 		self.setState(WINDOW_STATE.RUNNING)
@@ -262,7 +257,7 @@ class MainWindow(QMainWindow):
 		try:
 			self.__current_main_page = MAIN_PAGE(pageName)
 			if self.__current_main_page == MAIN_PAGE.HOME:
-				self.__main_page_container.setCurrentWidget(self.__home_page_selector)
+				self.__main_page_container.setCurrentWidget(self.__home_page_container)
 			elif self.__current_main_page == MAIN_PAGE.SETTINGS:
 				self.__main_page_container.setCurrentWidget(self.__settings_page_selector)
 			else:
