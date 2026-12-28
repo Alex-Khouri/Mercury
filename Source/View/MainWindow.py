@@ -89,6 +89,9 @@ class MainWindow(QMainWindow):
 		self.__settings_input_6 = QComboBox()
 		self.__settings_input_7 = QComboBox()
 		self.__settings_input_8 = QComboBox()
+		# Populate GUI element collections
+		self.__input_text_elements: dict[int, QPlainTextEdit] = list() # Key: Tab Index, Value: Widget
+		self.__output_text_elements: dict[int, QPlainTextEdit] = list() # Key: Tab Index, Value: Widget
 		# Configure GUI elements
 		#---- MAIN BANNER (start)
 		#---- The page banner's height is determined by the tallest widget that it contains,
@@ -228,12 +231,12 @@ class MainWindow(QMainWindow):
 		new_tab_layout.addWidget(new_output_label,				3, 0, 1, 1)
 		new_tab_layout.addWidget(new_output_text,				4, 0, 1, 1)
 		# TODO!: Remove old singleton input elements (then make sure new ones work for all tabs)
-		# Connect input element signals to controller
-		# TODO!: Finish this
-		# self.__input_text.textChanged.connect(self.refreshDisplay)
+		# Connect input signals
+		new_input_text.textChanged.connect(self.refreshDisplay)
+		new_output_text.textChanged.connect(self.refreshDisplay)
 
 	def removeHomeTab(self, index):
-		# TODO!: Finish this
+		# TODO!: Finish this (don't forget to disconnect widget signals)
 		self.__home_tab_controller.removeTab()
 		pass
 
