@@ -20,8 +20,6 @@ class MainWindow(QMainWindow):
 		self.__main_container = QWidget()
 		self.__main_banner = QWidget()
 		self.__main_page_container = QStackedWidget()
-		# TODO!: Finish moving home page buttons into top-level widget (above page selector,
-		#		 so as to avoid needing to duplicate those button elements for each tab).
 		self.__home_page_container = QWidget()
 		self.__home_page_tab_selector = QTabWidget()
 		self.__settings_page_selector = QTabWidget() # Doesn't have container because it fills its area
@@ -65,11 +63,6 @@ class MainWindow(QMainWindow):
 		# Create GUI elements
 		self.__main_page_selector = QComboBox()
 		self.__add_tab_button = QPushButton("+")
-		# TODO: Figure out which input elements need to be multiplied and stored in collections
-		self.__input_label = QLabel("Input:")
-		self.__output_label = QLabel("Output:")
-		self.__input_text = QPlainTextEdit()
-		self.__output_text = QPlainTextEdit()
 		self.__start_button = QPushButton("Start")
 		self.__cancel_button = QPushButton("Cancel")
 		self.__clear_button = QPushButton("Clear")
@@ -90,8 +83,9 @@ class MainWindow(QMainWindow):
 		self.__settings_input_7 = QComboBox()
 		self.__settings_input_8 = QComboBox()
 		# Populate GUI element collections
-		self.__input_text_elements: dict[int, QPlainTextEdit] = list() # Key: Tab Index, Value: Widget
-		self.__output_text_elements: dict[int, QPlainTextEdit] = list() # Key: Tab Index, Value: Widget
+		self.__input_text_items: list[QPlainTextEdit] = list()
+		# TODO!: Move output text ABOVE tab widget (and make it a singleton)
+		self.__output_text_items: list[QPlainTextEdit] = list()
 		# Configure GUI elements
 		#---- MAIN BANNER (start)
 		#---- The page banner's height is determined by the tallest widget that it contains,
@@ -111,7 +105,6 @@ class MainWindow(QMainWindow):
 		self.__settings_page_selector.addTab(self.__settings_general, SETTINGS_PAGE.GENERAL.value)
 		self.__settings_page_selector.addTab(self.__settings_advanced, SETTINGS_PAGE.ADVANCED.value)
 		#---- PAGE SELECTORS (end)
-		self.__output_text.setReadOnly(True)
 		self.__settings_input_1.setFixedWidth(SETTINGS_INPUT_WIDTH)
 		self.__settings_input_2.setFixedWidth(SETTINGS_INPUT_WIDTH)
 		self.__settings_input_3.setFixedWidth(SETTINGS_INPUT_WIDTH)
@@ -206,12 +199,32 @@ class MainWindow(QMainWindow):
 		# Add containers to window
 		self.setCentralWidget(self.__main_container)
 		# Initialise states
-		self.addHomeTab()
 		self.__current_main_page = MAIN_PAGE.HOME
 		self.__main_page_container.setCurrentWidget(self.__home_page_container)
 		self.__current_state = WINDOW_STATE.RESTING
-		self.__current_tab_index = self.__home_tab_controller.getNextIndex()
+		self.addHomeTab()
+		self.__next_tab_index = self.__home_tab_controller.getNextIndex()
 		self.refreshDisplay()
+		# GUI signals must be connected to page refresh AFTER page state is initialised,
+		# otherwise page refresh could be triggered during GUI element initialisation
+		# (resulting in undefined behaviour).
+		self.__home_page_tab_selector.currentChanged.connect(self.refreshDisplay)
+
+	def getAndValidateHomeTabIndex(self)->int|None:
+		home_tab_index = self.__home_page_tab_selector.currentIndex()
+		if home_tab_index >= 0 and \
+			home_tab_index < len(self.__input_text_items) and \
+			home_tab_index < len(self.__output_text_items):
+			return home_tab_index
+		else:
+			WARNING(SOURCE.MAIN_WINDOW,
+			    f"Invalid home tab index detected: {home_tab_index}")
+			return None
+
+	def homeTabIndexIsValid(self, index):
+		return index >= 0 and \
+			index < len(self.__input_text_items) and \
+			index < len(self.__output_text_items)
 
 	def addHomeTab(self):
 		new_tab_name = self.__home_tab_controller.addTab()
@@ -225,25 +238,34 @@ class MainWindow(QMainWindow):
 		new_output_label = QLabel("Output:")
 		new_input_text = QPlainTextEdit()
 		new_output_text = QPlainTextEdit()
+		# Add GUI elements to collections
+		self.__input_text_items.append(new_input_text)
+		self.__output_text_items.append(new_output_text)
+		# Configure GUI elements
+		new_output_text.setReadOnly(True)
 		# Add elements to layouts
 		new_tab_layout.addWidget(new_input_label,				0, 0, 1, 1)
 		new_tab_layout.addWidget(new_input_text, 				1, 0, 1, 1)
 		new_tab_layout.addWidget(new_output_label,				3, 0, 1, 1)
 		new_tab_layout.addWidget(new_output_text,				4, 0, 1, 1)
-		# TODO!: Remove old singleton input elements (then make sure new ones work for all tabs)
 		# Connect input signals
 		new_input_text.textChanged.connect(self.refreshDisplay)
 		new_output_text.textChanged.connect(self.refreshDisplay)
 
 	def removeHomeTab(self, index):
 		# TODO!: Finish this (don't forget to disconnect widget signals)
-		self.__home_tab_controller.removeTab()
+		self.__home_tab_controller.removeTab(index)
 		pass
 
 	def startProcessing(self):
+		current_tab_index = self.getAndValidateHomeTabIndex()
+		if current_tab_index is None:
+			ERROR(SOURCE.MAIN_WINDOW,
+			    f"Unable to start processing due to invalid home tab index: {current_tab_index}")
+			return
 		self.setState(WINDOW_STATE.RUNNING)
-		self.__output_text.setPlainText(EMPTY_STRING)
-		inputText = self.__input_text.toPlainText()
+		self.__output_text_items[current_tab_index].setPlainText(EMPTY_STRING)
+		inputText = self.__input_text_items[current_tab_index].toPlainText()
 		self.__backgroundWorker = BackgroundWorker(inputText)
 		self.__backgroundWorker.signals.update.connect(self.updateOutput)
 		self.__backgroundWorker.signals.finished.connect(self.finishProcessing)
@@ -255,14 +277,29 @@ class MainWindow(QMainWindow):
 	def cancelProcessing(self):
 		self.setState(WINDOW_STATE.RESTING)
 		self.__backgroundWorker.stop()
-		self.__output_text.clear()
+		current_tab_index = self.getAndValidateHomeTabIndex()
+		if current_tab_index is not None:
+			self.__output_text_items[current_tab_index].clear()
+		else:
+			ERROR(SOURCE.MAIN_WINDOW,
+				f"Unable to clear output text (after processing cancellation) due to invalid home tab index: {current_tab_index}")
 
 	def clearAllText(self):
-		self.__input_text.clear()
-		self.__output_text.clear()
+		current_tab_index = self.getAndValidateHomeTabIndex()
+		if current_tab_index is None:
+			ERROR(SOURCE.MAIN_WINDOW,
+			    f"Unable to clear all text, due to invalid home tab index: {current_tab_index}")
+			return
+		self.__input_text_items[current_tab_index].clear()
+		self.__output_text_items[current_tab_index].clear()
 
 	def updateOutput(self, newOutput):
-		self.__output_text.setPlainText(newOutput)
+		current_tab_index = self.getAndValidateHomeTabIndex()
+		if current_tab_index is None:
+			ERROR(SOURCE.MAIN_WINDOW,
+				f"Unable to clear output text due to invalid home tab index: {current_tab_index}")
+			return
+		self.__output_text_items[current_tab_index].setPlainText(newOutput)
 
 	def selectMainPage(self, pageName):
 		try:
@@ -284,19 +321,30 @@ class MainWindow(QMainWindow):
 
 	def refreshDisplay(self):
 		if self.__current_state == WINDOW_STATE.RUNNING:
+			for input_text in self.__input_text_items:
+				input_text.setReadOnly(True)
+			self.__home_page_tab_selector.setTabsClosable(False)
+			self.__home_page_tab_selector.setEnabled(False)
 			self.__main_page_selector.setEnabled(False)
-			self.__input_text.setReadOnly(True)
 			self.__start_button.setEnabled(False)
 			self.__cancel_button.setEnabled(True)
 			self.__clear_button.setEnabled(False)
 		elif self.__current_state == WINDOW_STATE.RESTING:
-			input_text_is_not_empty = self.__input_text.toPlainText() != EMPTY_STRING
-			output_text_is_not_empty = self.__output_text.toPlainText() != EMPTY_STRING
+			for input_text in self.__input_text_items:
+				input_text.setReadOnly(False)
+			self.__home_page_tab_selector.setTabsClosable(True)
+			self.__home_page_tab_selector.setEnabled(True)
 			self.__main_page_selector.setEnabled(True)
-			self.__input_text.setReadOnly(False)
-			self.__start_button.setEnabled(input_text_is_not_empty)
 			self.__cancel_button.setEnabled(False)
-			self.__clear_button.setEnabled(input_text_is_not_empty or output_text_is_not_empty)
+			current_tab_index = self.getAndValidateHomeTabIndex()
+			if current_tab_index is not None:
+				input_text_is_not_empty = self.__input_text_items[current_tab_index].toPlainText() != EMPTY_STRING
+				output_text_is_not_empty = self.__output_text_items[current_tab_index].toPlainText() != EMPTY_STRING
+				self.__start_button.setEnabled(input_text_is_not_empty)
+				self.__clear_button.setEnabled(input_text_is_not_empty or output_text_is_not_empty)
+			else:
+				ERROR(SOURCE.MAIN_WINDOW,
+					f"Invalid current tab index (during refresh): {current_tab_index}")
 		else:
 			WARNING(SOURCE.MAIN_WINDOW,
 			    f"Unsupported window state detected (during refresh): {self.__current_state}")

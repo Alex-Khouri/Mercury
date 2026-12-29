@@ -7,8 +7,9 @@ class HomeTabController:
 	def __init__(self):
 		self.__tabs: dict[str, HomeTab] = dict()
 		self.__ordered_tabs: list[HomeTab] = list()
-		self.__next_index = 0	# Increments with addition and decrements with removal
-		self.__next_label = 1	# Increments with addition but doesn't decrement with removal
+		# NB: Indices and labels may not match (see below)
+		self.__next_index = 0	# Increments with addition and DOES decrement with removal
+		self.__next_label = 1	# Increments with addition but DOESN'T decrement with removal
 
 	def getTabs(self):
 		return self.__ordered_tabs
